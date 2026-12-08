@@ -29,6 +29,9 @@ func decodeMvcNFT(scriptLen int, pkScript []byte, txo *TxoData) bool {
 	tokenIndexLen := 8
 	metaOutpointLen := 36
 	dataLen := metaOutpointLen + addressLen + totalSupplyLen + tokenIndexLen + genesisHashLen + sensibleIdLen + protoTypeLen + protoVersionLen + 12 + 4 + 1
+	if txo == nil || scriptLen < dataLen+3 {
+		return false
+	}
 
 	if !(pkScript[scriptLen-dataLen-1-1-1] == OP_RETURN &&
 		pkScript[scriptLen-dataLen-1-1] == 0x4c &&

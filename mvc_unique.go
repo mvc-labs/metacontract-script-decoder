@@ -18,7 +18,14 @@ func decodeMvcUnique(scriptLen int, pkScript []byte, txo *TxoData) bool {
 	//<data_len(4 bytes)> +
 	//<version(1 bytes)>
 	lengthAfterCustomData := 1 + 4 + 12 + 4 + 4 + 36 + 4
-	customDataSize := int(binary.LittleEndian.Uint32(pkScript[scriptLen-lengthAfterCustomData : scriptLen-lengthAfterCustomData+4]))
+	if txo == nil || scriptLen < lengthAfterCustomData {
+		return false
+	}
+	customDataSizeU64 := uint64(binary.LittleEndian.Uint32(pkScript[scriptLen-lengthAfterCustomData : scriptLen-lengthAfterCustomData+4]))
+	if customDataSizeU64 > uint64(scriptLen-lengthAfterCustomData) {
+		return false
+	}
+	customDataSize := int(customDataSizeU64)
 	totalDataLen := lengthAfterCustomData + customDataSize
 
 	protoVersionLen := 4
@@ -59,6 +66,9 @@ func decodeMvcUnique(scriptLen int, pkScript []byte, txo *TxoData) bool {
 
 // checkOpReturnPositionAndDataLength check op_return position and data length, true if ok
 func checkOpReturnPositionAndDataLength(scriptLen int, pkScript []byte, totalDataLen, pushType, opPushByteLen int) bool {
+	if totalDataLen < 0 || opPushByteLen < 0 || scriptLen < totalDataLen+opPushByteLen+2 {
+		return false
+	}
 	// op_return op_pushdata_op data_len_byte data
 	if !(pkScript[scriptLen-totalDataLen-1-opPushByteLen-1] == OP_RETURN) {
 		return false
