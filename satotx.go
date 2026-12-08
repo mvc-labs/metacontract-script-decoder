@@ -14,12 +14,18 @@ func hasMetaContractFlag(pkScript []byte) bool {
 }
 
 func DecodeMvcTxo(pkScript []byte, txo *TxoData) bool {
+	if txo == nil {
+		return false
+	}
 	scriptLen := len(pkScript)
 
 	ret := false
 	if hasMetaContractFlag(pkScript) {
 		// 偏移长度5，偏移metacontract 12
 		protoTypeOffset := scriptLen - 5 - 12 - 4
+		if protoTypeOffset < 0 {
+			return false
+		}
 		protoType := binary.LittleEndian.Uint32(pkScript[protoTypeOffset : protoTypeOffset+4])
 
 		switch protoType {
@@ -50,19 +56,19 @@ func ExtractPkScriptForTxo(pkScript, scriptType []byte) (txo *TxoData) {
 		return txo
 	}
 
-	if isPubkeyHash(scriptType) {
+	if isPubkeyHash(scriptType) && len(pkScript) >= 23 {
 		txo.HasAddress = true
 		copy(txo.AddressPkh[:], pkScript[3:23])
 		return txo
 	}
 
-	if isPayToScriptHash(scriptType) {
+	if isPayToScriptHash(scriptType) && len(pkScript) >= 3 {
 		txo.HasAddress = true
 		copy(txo.AddressPkh[:], GetHash160(pkScript[2:len(pkScript)-1]))
 		return txo
 	}
 
-	if isPubkey(scriptType) {
+	if isPubkey(scriptType) && len(pkScript) >= 2 {
 		txo.HasAddress = true
 		copy(txo.AddressPkh[:], GetHash160(pkScript[1:len(pkScript)-1]))
 		return txo

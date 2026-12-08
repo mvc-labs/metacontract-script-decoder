@@ -32,6 +32,9 @@ func decodeMvcFT(scriptLen int, pkScript []byte, txo *TxoData) bool {
 	nameLen := 40
 	amountLen := 8
 	dataLen := nameLen + symbolLen + decimalLen + addressLen + amountLen + genesisHashLen + sensibleIdLen + protoTypeLen + protoVersionLen + 12 + 4 + 1
+	if txo == nil || scriptLen < dataLen+3 {
+		return false
+	}
 
 	if !(pkScript[scriptLen-dataLen-1-1-1] == OP_RETURN &&
 		pkScript[scriptLen-dataLen-1-1] == 0x4c &&

@@ -127,10 +127,10 @@ func GetLockingScriptPushDropPosition(pkScript []byte) (pc int, ok bool) {
 	}
 
 	cnt, cntsize := SafeDecodeVarIntForScript(pkScript)
-	pc = int(cnt + cntsize)
-	if length < pc+1 {
+	if cntsize == 0 || uint64(cnt)+uint64(cntsize) >= uint64(length) {
 		return 0, false
 	}
+	pc = int(cnt + cntsize)
 
 	if pkScript[pc] != OP_DROP {
 		return 0, false
@@ -148,11 +148,12 @@ func GetLockingScriptStatePosition(pkScript []byte) (pc int, ok bool) {
 		return 0, false
 	}
 
-	stateLen := binary.LittleEndian.Uint32(pkScript[length-1-4 : length-1])
-	pc = length - int(1+stateLen+4+1) // postion opreturn
-	if pc < 0 {
+	stateLen := uint64(binary.LittleEndian.Uint32(pkScript[length-1-4 : length-1]))
+	need := stateLen + 6
+	if uint64(length) < need {
 		return 0, false
 	}
+	pc = length - int(need) // postion opreturn
 
 	if pkScript[pc] != OP_RETURN {
 		return 0, false

@@ -26,6 +26,9 @@ func decodeMvcNFTSell(scriptLen int, pkScript []byte, txo *TxoData) bool {
 	protoVersionLen := 4
 	protoTypeLen := 4
 	dataLen := codeHashLen + genesisHashLen + tokenIndexLen + sellerAddressLen + satoshiPriceLen + nftIdLen + protoVersionLen + protoTypeLen + +12 + 4 + 1
+	if txo == nil || scriptLen < dataLen+3 {
+		return false
+	}
 	// check size
 	if !(pkScript[scriptLen-dataLen-1-1-1] == OP_RETURN &&
 		pkScript[scriptLen-dataLen-1-1] == 0x4c &&
